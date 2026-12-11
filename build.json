@@ -1,0 +1,21 @@
+{
+  "AppName": "Video Joiner and Splitter",
+  "EntryScript": "src\\Video-Joiner-and-Splitter.ps1",
+  "Icon": "assets\\Video-Joiner-and-Splitter.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for joining videos into one and splitting a video into parts with FFmpeg",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Video-Joiner-and-Splitter.ps1": "src\\Video-Joiner-and-Splitter.ps1",
+      "New-VideoJoinerSplitterShortcut.ps1": "src\\New-VideoJoinerSplitterShortcut.ps1",
+      "Video Joiner and Splitter.cmd": "release\\Video Joiner and Splitter.cmd",
+      "assets\\Video-Joiner-and-Splitter.ico": "assets\\Video-Joiner-and-Splitter.ico",
+      "assets\\Video-Joiner-and-Splitter.png": "assets\\Video-Joiner-and-Splitter.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-VideoJoinerSplitterShortcut.ps1"
+  }
+}

@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with versions numbered
+`<major>.<minor>` and a two-digit minor (v1.00, v1.01 ... v1.10) to match the release folder names.
+
+## [Unreleased]
+
+## [1.00] - 2026-12-11
+First release.
+
+### Added
+- Join videos: add clips, a folder or drag and drop; move up/down, sort by name, remove, clear; a picture, size, frame rate, codec, sound and length for each clip, and the total length.
+- Joins matching clips as they are (FFmpeg concat demuxer, no re-encoding); when they differ, says which clips and why, and converts them to match the clip you choose.
+- Save as filled in as "<first clip> (joined)", with Clear and Browse.
+- Split a video: preview with play/pause, back/on 5 seconds and a slider; Add cut here or a typed time; every N minutes; N equal parts.
+- Parts list with start, end and length; leave out, put back, merge with next, clear cuts.
+- Quick cuts (copied as they are) or exact cuts (re-encoded); parts saved as "<name> part 1" beside the video or in a folder you pick.
+- Progress bar with Cancel; never overwrites without asking (replaced files go to the Recycle Bin); keeps the PC awake while working.
+- Finds FFmpeg by itself (beside the app, PATH, winget, Scoop, Chocolatey) or in Settings.
+- Light, dark or the same as Windows; slim scroll bars; Help (F1) and About; remembers the window's size and place.
