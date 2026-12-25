@@ -37,7 +37,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Video Joiner and Splitter v<version>".
 $script:AppName     = 'Video Joiner and Splitter'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for joining videos into one and splitting a video into parts with FFmpeg'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Video-Joiner-and-Splitter'
@@ -957,7 +957,7 @@ JOIN VIDEOS
 2. Put them in order with Move up and Move down (or Sort by name). Remove takes a clip off the list and Clear list empties it; nothing on the disk is touched. Double-click a clip to play it.
 3. Each clip shows a picture from it, its name, its size (resolution), frame rate, picture and sound format, and its length. The total length is shown above the list.
 4. Save as is where the joined video goes: to begin with, beside the first clip, named after it with (joined). Type another name or use Browse...; Clear empties the box, and left empty that first name is used.
-5. Press Join videos.
+5. Press Join videos. When it's done, Play it plays the joined video in your usual video player, and Open folder shows it in File Explorer.
 
 When every clip has the same picture and sound (picture format, size, frame rate and sound format), they're joined as they are: nothing is converted, it takes seconds and nothing is lost.
 When they don't, the clips that differ are marked, with what's different about each one. Match the others to picks the clip whose size, frame rate and sound the joined video should have (the first, to begin with). Everything is then converted to match it in one go, so the joined video plays smoothly all the way through. That takes a while (roughly as long as the video for HD). Clips with no sound get silence, so the sound stays in step.
@@ -967,7 +967,7 @@ SPLIT A VIDEO
 2. Add the cuts. Add cut here cuts at the slider. Or type a time (1:23:45, 23:45 or seconds) and press Add cut (or Enter). Or Split every so many minutes, or Into so many equal parts, then Make cuts (this replaces the cuts you have).
 3. The Parts list shows each part with where it starts and ends and how long it is. Click one to see its start. Leave out stops a part being saved (handy for cutting out adverts) and Put back saves it again. Merge with next takes away the cut at its end. Clear cuts starts again.
 4. Save the parts in: a folder you choose, or (left empty) beside the video. The parts are named after the video: Holiday part 1.mp4, Holiday part 2.mp4 and so on.
-5. Press Split video.
+5. Press Split video. When it's done, Open folder shows the parts in File Explorer.
 
 QUICK OR EXACT
 A quick split copies the video as it is, so it takes seconds and nothing is lost. But a video can only start on a key frame (a full picture, often every few seconds), so each cut moves to the nearest key frame before it, and a part may start a second or two early.
