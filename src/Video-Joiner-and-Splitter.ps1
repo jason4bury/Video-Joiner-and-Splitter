@@ -37,7 +37,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Video Joiner and Splitter v<version>".
 $script:AppName     = 'Video Joiner and Splitter'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for joining videos into one and splitting a video into parts with FFmpeg'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Video-Joiner-and-Splitter'
@@ -259,7 +259,7 @@ function Get-ImageFromFile {
         $img.CacheOption  = 'OnLoad'
         $img.EndInit(); $img.Freeze()
         return $img
-    } catch { return $null }
+    } catch { Write-AppLog "Couldn't load the picture $([IO.Path]::GetFileName($Path)): $($_.Exception.Message)"; return $null }
 }
 function Get-AssetImage([string]$Name) {
     $path = Join-Path $script:AssetsDir $Name
@@ -356,7 +356,7 @@ function Test-DarkLook {
         'Light' { return $false }
         default {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }  # no theme setting in the registry: use the light look
         }
     }
 }
@@ -755,7 +755,7 @@ public static class VjProbe {
         using (var p = Process.Start(psi)) {
             var e = p.StandardError.ReadToEndAsync();
             string o = p.StandardOutput.ReadToEnd();
-            if (!p.WaitForExit(waitMs)) { try { p.Kill(); } catch (Exception) { } err = "timed out"; return ""; }
+            if (!p.WaitForExit(waitMs)) { try { p.Kill(); } catch (Exception) { /* best effort: it may have ended already */ } err = "timed out"; return ""; }
             err = e.Result.Trim();
             return o;
         }
@@ -819,7 +819,7 @@ public class VjRun {
         p.OutputDataReceived += (s, e) => { if (e.Data != null) Line(e.Data); };
         p.ErrorDataReceived += (s, e) => { if (e.Data != null && e.Data.Trim().Length > 0) lock (tail) { tail.AddLast(e.Data.Trim()); if (tail.Count > 40) tail.RemoveFirst(); } };
         p.Start();
-        try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (Exception) { }
+        try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (Exception) { /* best effort: the lower priority is only a nicety */ }
         p.BeginOutputReadLine(); p.BeginErrorReadLine();
         var t = new Thread(() => { try { p.WaitForExit(); ExitCode = p.ExitCode; } catch (Exception) { ExitCode = -2; } Done = true; });
         t.IsBackground = true; t.Start();
@@ -832,7 +832,7 @@ public class VjRun {
         }
     }
 
-    public void Stop() { try { if (p != null && !Done) p.Kill(); } catch (Exception) { } }
+    public void Stop() { try { if (p != null && !Done) p.Kill(); } catch (Exception) { /* best effort: it may have ended already */ } }
 }
 '@
 }
@@ -912,7 +912,7 @@ function Get-ChannelLabel([int]$Ch) {
 
 function ConvertFrom-Probe([string]$Path, [string]$Json) {
     <# The first picture (not a cover picture) and first sound track, the length and the file type. #>
-    try { $j = $Json | ConvertFrom-Json } catch { return $null }
+    try { $j = $Json | ConvertFrom-Json } catch { Write-AppLog "FFprobe's answer for $([IO.Path]::GetFileName($Path)) couldn't be read: $($_.Exception.Message)"; return $null }
     $v = @($j.streams | Where-Object { $_.codec_type -eq 'video' -and -not ($_.disposition -and $_.disposition.attached_pic -eq 1) }) | Select-Object -First 1
     if (-not $v) { return $null }
     $a = @($j.streams | Where-Object { $_.codec_type -eq 'audio' }) | Select-Object -First 1
@@ -1622,7 +1622,7 @@ function Complete-Join {
     Move-Item -LiteralPath $j.Part -Destination $j.Out
     # Check the new video: it should be as long as the clips together.
     $info = $null; $err = ''
-    try { $json = [VjProbe]::Run($script:FFprobe, "-v error -print_format json -show_format -show_streams `"$($j.Out)`"", 60000, [ref]$err); $info = ConvertFrom-Probe $j.Out $json } catch { $info = $null }
+    try { $json = [VjProbe]::Run($script:FFprobe, "-v error -print_format json -show_format -show_streams `"$($j.Out)`"", 60000, [ref]$err); $info = ConvertFrom-Probe $j.Out $json } catch { Write-AppLog "Couldn't check the new video: $($_.Exception.Message)"; $info = $null }
     $size = Format-Size (Get-Item -LiteralPath $j.Out).Length
     $msg = "Saved: $([IO.Path]::GetFileName($j.Out)) ($size"
     $ui.TxtJoinDone.Foreground = Get-Brush 'Good'

@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.03] - 2026-12-26
+
+### Fixed
+- If a picture can't be loaded, FFprobe's answer about a video can't be read, or the new video can't be checked after joining, the app now writes why in its log instead of hiding it.
+
+### Changed
+- Tidied the code: the few places where the app deliberately lets a small problem pass (for example when Windows has no light/dark setting to read) now say why. Nothing you see changes.
+
 ## [1.02] - 2026-12-25
 
 ### Changed
