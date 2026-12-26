@@ -37,7 +37,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Video Joiner and Splitter v<version>".
 $script:AppName     = 'Video Joiner and Splitter'
-$script:AppVersion  = '1.03'
+$script:AppVersion  = '1.04'
 $script:Description = 'PowerShell/WPF tool for joining videos into one and splitting a video into parts with FFmpeg'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Video-Joiner-and-Splitter'
@@ -362,10 +362,10 @@ function Test-DarkLook {
 }
 $script:Dark = Test-DarkLook
 $script:Palette = if ($script:Dark) {
-    @{ Page = '#141915'; Card = '#1C221E'; Line = '#334036'; Ink = '#E6EEE7'; Soft = '#9DAAA0'; Accent = '#3D8B41'; AccentInk = '#FFFFFF'; Link = '#7CC47F'
+    @{ Page = '#141915'; Card = '#1C221E'; Line = '#334036'; ScrollThumb = '#334036'; Ink = '#E6EEE7'; Soft = '#9DAAA0'; Accent = '#3D8B41'; AccentInk = '#FFFFFF'; Link = '#7CC47F'
        Field = '#121613'; Hover = '#253029'; Select = '#24442B'; Good = '#5CC878'; Warn = '#E3A84A'; Bad = '#F07178'; Shade = '#000000' }
 } else {
-    @{ Page = '#F3F6F3'; Card = '#FFFFFF'; Line = '#D8E1D9'; Ink = '#1E2620'; Soft = '#5D6A60'; Accent = '#2E7D32'; AccentInk = '#FFFFFF'; Link = '#2E7D32'
+    @{ Page = '#F3F6F3'; Card = '#FFFFFF'; Line = '#D8E1D9'; ScrollThumb = '#7D917F'; Ink = '#1E2620'; Soft = '#5D6A60'; Accent = '#2E7D32'; AccentInk = '#FFFFFF'; Link = '#2E7D32'
        Field = '#FFFFFF'; Hover = '#EDF5EE'; Select = '#D5EAD6'; Good = '#1E7D3A'; Warn = '#9A5B00'; Bad = '#B3261E'; Shade = '#1A1F1B' }
 }
 $script:BrushConv = New-Object Windows.Media.BrushConverter
@@ -447,7 +447,7 @@ $script:Styles = @'
     </Style>
     <Style x:Key="BuThumb" TargetType="Thumb">
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
-        <Border x:Name="T" CornerRadius="4" Background="{Line}"/>
+        <Border x:Name="T" CornerRadius="4" Background="{ScrollThumb}"/>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="T" Property="Background" Value="{Soft}"/></Trigger>
           <Trigger Property="IsDragging" Value="True"><Setter TargetName="T" Property="Background" Value="{Accent}"/></Trigger>
