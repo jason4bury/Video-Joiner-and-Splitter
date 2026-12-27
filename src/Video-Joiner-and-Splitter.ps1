@@ -37,7 +37,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Video Joiner and Splitter v<version>".
 $script:AppName     = 'Video Joiner and Splitter'
-$script:AppVersion  = '1.04'
+$script:AppVersion  = '1.05'
 $script:Description = 'PowerShell/WPF tool for joining videos into one and splitting a video into parts with FFmpeg'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Video-Joiner-and-Splitter'
@@ -946,71 +946,126 @@ function Get-InfoLine($i) {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
+=== Getting started
+## What it does
 Video Joiner and Splitter joins video clips into one video, or splits one video into parts. It uses FFmpeg, which is free. Your own videos are never changed or deleted, and nothing is replaced without asking you first.
+## What it needs
+FFmpeg (ffmpeg.exe and ffprobe.exe). It's found by itself when it's beside the app, on the PATH, or installed with winget, scoop or Chocolatey.
+- If it isn't found, the box at the top offers Install FFmpeg (it runs winget install Gyan.FFmpeg in a window), Choose ffmpeg.exe... and Look again.
+- Settings can point to it too.
 
-WHAT IT NEEDS
-FFmpeg (ffmpeg.exe and ffprobe.exe). It's found by itself when it's beside the app, on the PATH, or installed with winget, scoop or Chocolatey. If it isn't found, the box at the top offers Install FFmpeg (it runs winget install Gyan.FFmpeg in a window), Choose ffmpeg.exe... and Look again. Settings can point to it too.
-
-JOIN VIDEOS
+=== Join videos
+## Joining clips
 1. Add the clips: Add videos..., Add folder... (the videos in that folder, in name order, so Part 2 comes before Part 10), or drop them onto the window.
 2. Put them in order with Move up and Move down (or Sort by name). Remove takes a clip off the list and Clear list empties it; nothing on the disk is touched. Double-click a clip to play it.
 3. Each clip shows a picture from it, its name, its size (resolution), frame rate, picture and sound format, and its length. The total length is shown above the list.
 4. Save as is where the joined video goes: to begin with, beside the first clip, named after it with (joined). Type another name or use Browse...; Clear empties the box, and left empty that first name is used.
 5. Press Join videos. When it's done, Play it plays the joined video in your usual video player, and Open folder shows it in File Explorer.
-
+## When the clips match
 When every clip has the same picture and sound (picture format, size, frame rate and sound format), they're joined as they are: nothing is converted, it takes seconds and nothing is lost.
-When they don't, the clips that differ are marked, with what's different about each one. Match the others to picks the clip whose size, frame rate and sound the joined video should have (the first, to begin with). Everything is then converted to match it in one go, so the joined video plays smoothly all the way through. That takes a while (roughly as long as the video for HD). Clips with no sound get silence, so the sound stays in step.
+## When they don't
+The clips that differ are marked, with what's different about each one. Match the others to picks the clip whose size, frame rate and sound the joined video should have (the first, to begin with). Everything is then converted to match it in one go, so the joined video plays smoothly all the way through. That takes a while (roughly as long as the video for HD). Clips with no sound get silence, so the sound stays in step.
 
-SPLIT A VIDEO
+=== Split a video
+## Splitting
 1. Choose video... (or drop a video onto the window). It's shown with Play/Pause and a slider; drag the slider or click on it to move through the video. Back 5s and On 5s step through it. If Windows can't play it, a still picture is shown wherever you move the slider instead.
 2. Add the cuts. Add cut here cuts at the slider. Or type a time (1:23:45, 23:45 or seconds) and press Add cut (or Enter). Or Split every so many minutes, or Into so many equal parts, then Make cuts (this replaces the cuts you have).
 3. The Parts list shows each part with where it starts and ends and how long it is. Click one to see its start. Leave out stops a part being saved (handy for cutting out adverts) and Put back saves it again. Merge with next takes away the cut at its end. Clear cuts starts again.
 4. Save the parts in: a folder you choose, or (left empty) beside the video. The parts are named after the video: Holiday part 1.mp4, Holiday part 2.mp4 and so on.
 5. Press Split video. When it's done, Open folder shows the parts in File Explorer.
+## Quick or exact
+- A quick split copies the video as it is, so it takes seconds and nothing is lost. But a video can only start on a key frame (a full picture, often every few seconds), so each cut moves to the nearest key frame before it, and a part may start a second or two early.
+- Tick Exact cuts (slower, re-encodes) to cut at the very frame. The picture is converted (as H.264, or HEVC for HEVC videos), so it takes a while. Exact parts are saved as MP4, or MKV for MKV videos.
 
-QUICK OR EXACT
-A quick split copies the video as it is, so it takes seconds and nothing is lost. But a video can only start on a key frame (a full picture, often every few seconds), so each cut moves to the nearest key frame before it, and a part may start a second or two early.
-Tick Exact cuts (slower, re-encodes) to cut at the very frame. The picture is converted (as H.264, or HEVC for HEVC videos), so it takes a while. Exact parts are saved as MP4, or MKV for MKV videos.
-
-WHILE IT WORKS
+=== More
+## While it works
 The bar at the bottom shows how far it has got. Cancel stops it and deletes the part-made file (parts already finished are kept). While it works the PC isn't allowed to go to sleep.
-
-NOTHING IS REPLACED WITHOUT ASKING
+## Nothing is replaced without asking
 If the joined video or a part already exists, you're asked first. If you say yes, the old file goes to the Recycle Bin (you can get it back from there) once the new one is made.
-
-SETTINGS
-Settings sets where FFmpeg is (leave it empty to find it by itself) and the look: Light, Dark or Follow Windows (used from the next start). The window remembers its size and place. Everything is kept in %APPDATA%\Video Joiner and Splitter.
-
-KEYS
-F1 Help. On the Split page, Space plays and pauses.
+## Settings
+- Where FFmpeg is (leave it empty to find it by itself).
+- The look: Light, Dark or Follow Windows (used from the next start).
+The window remembers its size and place. Everything is kept in %APPDATA%\Video Joiner and Splitter.
+## Keys
+- F1: Help.
+- On the Split page, Space plays and pauses.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="720" Height="700" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="14" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="HelpText" TextWrapping="Wrap" LineHeight="21" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@.Replace('STYLES', $script:Styles)
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     Set-Zoom $w -Height
     $w.Title = "$script:AppName Help"
-    # Headings in bold: the lines written in capitals.
-    $tb = $w.FindName('HelpText')
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        if ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($line -cmatch '^[A-Z][A-Z ]+$') { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Link' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
